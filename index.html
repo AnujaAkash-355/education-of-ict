@@ -158,7 +158,7 @@
     </section>
   </main>
 
-  <script src="questions.js"></script>
+  <script src="questions.js" onerror="void(0)"></script>
   <script>
     const gradeSelect = document.getElementById("grade-select");
     const termSelect = document.getElementById("term-select");
@@ -225,26 +225,130 @@
       renderPdfList(papersList, items, "මෙම ශ්‍රේණියේ මෙම වාරයට ප්‍රශ්න පත්‍ර PDF තවම එකතු කර නැත.");
     }
 
-    function renderQuiz(grade) {
-      const bank = window.ICT_QUESTIONS || window.questions || {};
-      const qs = Array.isArray(bank) ? bank : (bank[String(grade)] || []);
-      document.getElementById("quiz-score").textContent = "";
+    function extractQuestionsFromBank(grade, term) {
+      const candidates = [
+        window.ICT_QUESTIONS,
+        window.questions,
+        window.quizData,
+        window.mcqData,
+        window.MCQ_QUESTIONS,
+        window.lessonsQuiz
+      ].filter(Boolean);
 
+      for (const bank of candidates) {
+        if (Array.isArray(bank)) {
+          const filtered = bank.filter(q => String(q.grade ?? grade) === String(grade));
+          if (filtered.length) return filtered;
+        }
+        const gData = bank[String(grade)];
+        if (Array.isArray(gData) && gData.length) return gData;
+        if (gData && typeof gData === "object") {
+          if (Array.isArray(gData[String(term)]) && gData[String(term)].length) {
+            return gData[String(term)];
+          }
+          const flat = Object.values(gData).flat().filter(Boolean);
+          if (flat.length) return flat;
+        }
+      }
+      return [];
+    }
+
+    function parseLessonText(rawText) {
+      const blocks = rawText
+        .split(/\n\s*\n/)
+        .map(b => b.trim())
+        .filter(Boolean);
+
+      const parsed = [];
+      for (const block of blocks) {
+        const lines = block.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (lines.length < 2) continue;
+
+        const qLine = lines[0].replace(/^\d+[\).\s-]+/, "").trim();
+        let answerIdx = 0;
+        const options = [];
+
+        for (const line of lines.slice(1)) {
+          const ansMatch = line.match(/^(?:ans|answer|correct|උත්තරය)\s*[:=-]\s*(.+)$/i);
+          if (ansMatch) {
+            const val = ansMatch[1].trim();
+            const letterMap = { a: 0, b: 1, c: 2, d: 3, "1": 0, "2": 1, "3": 2, "4": 3 };
+            if (letterMap[val.toLowerCase()] !== undefined) {
+              answerIdx = letterMap[val.toLowerCase()];
+            } else {
+              const found = options.findIndex(o => o.toLowerCase() === val.toLowerCase());
+              if (found >= 0) answerIdx = found;
+            }
+            continue;
+          }
+
+          const marked = /\*$/.test(line);
+          const cleanOpt = line
+            .replace(/^\*+/, "")
+            .replace(/^[a-dA-D][\).]\s*/, "")
+            .replace(/\*$/, "")
+            .trim();
+          if (marked) answerIdx = options.length;
+          options.push(cleanOpt);
+        }
+
+        if (qLine && options.length) {
+          parsed.push({ question: qLine, options, answer: answerIdx });
+        }
+      }
+      return parsed;
+    }
+
+    async function loadLessonQuestionsFallback(grade) {
+      const urls = [
+        `lessons/${grade}/questions.txt`,
+        `lessons/${grade}/lesson-1.txt`,
+        `lessons/grade-${grade}.txt`,
+        "lessons.txt"
+      ];
+      for (const url of urls) {
+        try {
+          const res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) continue;
+          const text = await res.text();
+          const qs = parseLessonText(text);
+          if (qs.length) return qs;
+        } catch (_) {}
+      }
+      return [];
+    }
+
+    function renderQuestionList(qs) {
+      document.getElementById("quiz-score").textContent = "";
       if (!qs.length) {
         quizList.innerHTML = '<p class="muted">මෙම ශ්‍රේණිය සඳහා MCQ ප්‍රශ්න තවම එකතු කර නැත.</p>';
         return;
       }
 
-      quizList.innerHTML = qs.map((q, idx) => `
-        <div class="q-block" data-answer="${q.answer}">
-          <div><strong>${idx + 1}. ${q.question}</strong></div>
-          ${(q.options || []).map((opt, oIdx) => `
-            <label class="opt">
-              <input type="radio" name="q_${idx}" value="${oIdx}" /> ${opt}
-            </label>
-          `).join("")}
-        </div>
-      `).join("");
+      quizList.innerHTML = qs.map((q, idx) => {
+        const questionText = q.question || q.q || "";
+        const options = q.options || q.choices || [];
+        const answerIdx = q.answer ?? q.correct ?? 0;
+        return `
+          <div class="q-block" data-answer="${answerIdx}">
+            <div><strong>${idx + 1}. ${questionText}</strong></div>
+            ${options.map((opt, oIdx) => `
+              <label class="opt">
+                <input type="radio" name="q_${idx}" value="${oIdx}" /> ${opt}
+              </label>
+            `).join("")}
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function renderQuiz(grade, term) {
+      quizList.innerHTML = '<p class="muted">Loading...</p>';
+      let qs = extractQuestionsFromBank(grade, term);
+      if (!qs.length) {
+        qs = await loadLessonQuestionsFallback(grade);
+      }
+      renderQuestionList(qs);
     }
 
     document.getElementById("submit-quiz").addEventListener("click", () => {
@@ -264,11 +368,14 @@
       const t = termSelect.value;
       loadTextbooks(g);
       loadPapers(g, t);
-      renderQuiz(g);
+      renderQuiz(g, t);
     }
 
     gradeSelect.addEventListener("change", refreshAll);
-    termSelect.addEventListener("change", () => loadPapers(gradeSelect.value, termSelect.value));
+    termSelect.addEventListener("change", () => {
+      loadPapers(gradeSelect.value, termSelect.value);
+      renderQuiz(gradeSelect.value, termSelect.value);
+    });
     refreshAll();
   </script>
 </body>
