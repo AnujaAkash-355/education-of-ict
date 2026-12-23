@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Education of ICT (Grade 6 - 11)</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #0f172a;
+            position: relative;
+            overflow-x: hidden;
+            background-color: #0f172a;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background: var(--banner-url, url("banner.webp")) center / cover no-repeat;
+            filter: contrast(1.06) saturate(1.12);
+            transform: scale(1.01);
+        }
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.14), rgba(15, 23, 42, 0.26));
+        }
+        .container {
+            width: 100%;
+            max-width: 820px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            border-radius: 16px;
+            border: 1.5px solid rgba(203, 213, 225, 0.95);
+            box-shadow: 0 18px 42px rgba(15, 23, 42, 0.26);
+            padding: 28px 32px;
+        }
+        .brand-header {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding-bottom: 18px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .brand-logo {
+            width: 82px;
+            height: 82px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #b45309;
+            background: #fefce8;
+            flex-shrink: 0;
+        }
+        .brand-title h1 { font-size: 28px; color: #0f2942; }
+        .brand-title .si-sub { font-size: 15px; color: #334155; margin-top: 3px; font-weight: 600; }
+        .brand-title .en-sub { font-size: 12px; color: #64748b; margin-top: 2px; }
+
+        .mode-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1.5px solid #cbd5e1;
+            background: #f8fafc;
+            color: #0f2942;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, #0f2942, #1d4ed8);
+            color: #ffffff;
+            border-color: #0f2942;
+        }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .form-group { margin-bottom: 16px; }
+        label { display: block; font-weight: 600; margin-bottom: 7px; font-size: 14px; color: #0f2942; }
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            background: #f8fafc;
+            color: #0f172a;
+        }
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, #0f2942, #1d4ed8);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 8px;
+            text-decoration: none;
+            text-align: center;
+        }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-success { background: linear-gradient(135deg, #16a34a, #15803d); color: #ffffff; }
+        .btn-sm {
+            width: auto;
+            padding: 8px 14px;
+            font-size: 14px;
+            margin-top: 0;
+        }
+
+        .papers-list { margin-top: 14px; display: grid; gap: 10px; }
+        .paper-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: 10px;
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+        }
+        .paper-title { font-weight: 700; color: #0f2942; font-size: 15px; }
+        .paper-meta { font-size: 12px; color: #64748b; margin-top: 3px; }
+        .paper-actions { display: flex; gap: 8px; flex-shrink: 0; }
+        .btn-outline {
+            background: #ffffff;
+            color: #0f2942;
+            border: 1.5px solid #0f2942;
+        }
+        .empty-note {
+            padding: 18px;
+            border-radius: 10px;
+            background: #f1f5f9;
+            color: #475569;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f1f5f9;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+            font-weight: bold;
+        }
+        .timer-box { background: #fef3c7; color: #92400e; padding: 6px 14px; border-radius: 999px; border: 1px solid #f59e0b; }
+        .timer-box.danger { background: #fee2e2; color: #991b1b; border-color: #ef4444; }
+        .question-text { font-size: 19px; font-weight: 600; margin-bottom: 20px; line-height: 1.55; }
+        .option-btn {
+            display: block; width: 100%; text-align: left; padding: 13px 16px; margin-bottom: 10px;
+            background: #f8fafc; color: #0f172a; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 15px; cursor: pointer;
+        }
+        .option-btn:hover:not(:disabled) { background: #eff6ff; border-color: #2563eb; }
+        .option-btn.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; font-weight: bold; }
+        .option-btn.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+        .feedback-box { margin-top: 15px; padding: 13px 16px; border-radius: 10px; font-size: 15px; font-weight: 600; display: none; }
+        .feedback-box.correct { background: #dcfce7; color: #14532d; border: 1px solid #22c55e; }
+        .feedback-box.wrong { background: #fee2e2; color: #7f1d1d; border: 1px solid #ef4444; }
+        .result-box { text-align: center; padding: 20px; }
+        .score-display { font-size: 46px; font-weight: 800; color: #0f2942; margin: 16px 0; }
+        @media (max-width: 650px) {
+            .grid-2, .mode-tabs { grid-template-columns: 1fr; }
+            .brand-header { flex-direction: column; text-align: center; }
+            .container { padding: 20px; }
+            .paper-card { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="brand-header">
+        <img id="logo-img" src="logo.png" alt="ICT Education Logo" class="brand-logo">
+        <div class="brand-title">
+            <h1>Education of ICT</h1>
+            <div class="si-sub">තොරතුරු හා සන්නිවේදන තාක්ෂණය (6 - 11 ශ්‍රේණි)</div>
+            <div class="en-sub">O/L &amp; School Syllabus MCQ &amp; Term Exam Papers</div>
+        </div>
+    </div>
+
+    <div class="mode-tabs" id="mode-tabs">
+        <button type="button" class="tab-btn active" id="tab-mcq" onclick="switchMode('mcq')">MCQ ප්‍රශ්නාවලිය</button>
+        <button type="button" class="tab-btn" id="tab-papers" onclick="switchMode('papers')">ඔබගේ ශ්‍රේණියට අදාළ වාර විභාග ප්‍රශ්න පත්‍ර</button>
+    </div>
+
+    <!-- MCQ Setup Screen -->
+    <div id="setup-screen">
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="grade-select">ශ්‍රේණිය තෝරන්න:</label>
+                <select id="grade-select" onchange="onGradeChanged()">
+                    <option value="6">6 ශ්‍රේණිය</option>
+                    <option value="7">7 ශ්‍රේණිය</option>
+                    <option value="8">8 ශ්‍රේණිය</option>
+                    <option value="9">9 ශ්‍රේණිය</option>
+                    <option value="10">10 ශ්‍රේණිය</option>
+                    <option value="11">11 ශ්‍රේණිය</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="lesson-select">ඔබට අවශ්‍ය පාඩම තෝරන්න:</label>
+                <select id="lesson-select"></select>
+            </div>
+        </div>
+
+        <button class="btn" id="start-btn" onclick="startQuiz()">ප්‍රශ්නාවලිය ආරම්භ කරන්න</button>
+    </div>
+
+    <!-- Term Exam Papers Screen -->
+    <div id="papers-screen" style="display: none;">
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="paper-grade-select">ශ්‍රේණිය තෝරන්න:</label>
+                <select id="paper-grade-select" onchange="renderPapers()">
+                    <option value="6">6 ශ්‍රේණිය</option>
+                    <option value="7">7 ශ්‍රේණිය</option>
+                    <option value="8">8 ශ්‍රේණිය</option>
+                    <option value="9">9 ශ්‍රේණිය</option>
+                    <option value="10">10 ශ්‍රේණිය</option>
+                    <option value="11">11 ශ්‍රේණිය</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="term-select">වාරය තෝරන්න:</label>
+                <select id="term-select" onchange="renderPapers()">
+                    <option value="1">1 වැනි වාරය (පළවෙනි වාරය)</option>
+                    <option value="2">2 වැනි වාරය (දෙවැනි වාරය)</option>
+                    <option value="3">3 වැනි වාරය (තෙවැනි වාරය)</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="papers-list" class="papers-list"></div>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quiz-screen" style="display: none;">
+        <div class="quiz-header">
+            <span id="q-progress">ප්‍රශ්නය 1 / 1</span>
+            <span id="timer" class="timer-box">කාලය: 20s</span>
+        </div>
+        <div id="question-text" class="question-text"></div>
+        <div id="options-container"></div>
+        <div id="feedback-box" class="feedback-box"></div>
+        <button id="next-btn" class="btn btn-success" style="display: none;" onclick="nextQuestion()">ඊළඟ ප්‍රශ්නය ➔</button>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="result-screen" class="result-box" style="display: none;">
+        <h2>ප්‍රශ්නාවලිය අවසන්!</h2>
+        <div class="score-display" id="final-score">0 / 0</div>
+        <p id="result-msg" style="font-weight: bold; color: #475569; margin-bottom: 14px;"></p>
+        <button class="btn" onclick="resetToSetup()">ආපසු මුල් පිටුවට</button>
+    </div>
+</div>
+
+<script>
+    (function setupMediaFallbacks() {
+        const logoImg = document.getElementById("logo-img");
+        const logoCandidates = ["logo.png", "logo.jpg", "logo.jpeg", "logo.webp", "Gemini_Generated_Image_ce76ac8918915d71.jpeg"];
+        let logoIdx = 0;
+        logoImg.onerror = () => { if (++logoIdx < logoCandidates.length) logoImg.src = logoCandidates[logoIdx]; };
+
+        const bannerCandidates = ["banner.webp", "banner.jpg", "banner.jpeg", "banner.png", "a721df89-af87-4a12-b001-7755840b0d77.webp"];
+        function tryBanner(i) {
+            if (i >= bannerCandidates.length) return;
+            const test = new Image();
+            test.onload = () => {
+                document.body.style.setProperty("--banner-url", `url("${bannerCandidates[i]}")`);
+            };
+            test.onerror = () => tryBanner(i + 1);
+            test.src = bannerCandidates[i];
+        }
+        tryBanner(0);
+    })();
+
+    let LESSON_MAP = { "6": [], "7": [], "8": [], "9": [], "10": [], "11": [] };
+    let PAPERS_JSON = null;
+    let currentQuestions = [], currentIndex = 0, score = 0, timerInterval, timeLeft = 20;
+
+    function switchMode(mode) {
+        const isMcq = mode === "mcq";
+        document.getElementById("tab-mcq").classList.toggle("active", isMcq);
+        document.getElementById("tab-papers").classList.toggle("active", !isMcq);
+        document.getElementById("setup-screen").style.display = isMcq ? "block" : "none";
+        document.getElementById("papers-screen").style.display = isMcq ? "none" : "block";
+        document.getElementById("quiz-screen").style.display = "none";
+        document.getElementById("result-screen").style.display = "none";
+        document.getElementById("mode-tabs").style.display = "grid";
+        clearInterval(timerInterval);
+
+        if (!isMcq) {
+            document.getElementById("paper-grade-select").value = document.getElementById("grade-select").value;
+            renderPapers();
+        }
+    }
+
+    function onGradeChanged() {
+        populateLessons();
+        document.getElementById("paper-grade-select").value = document.getElementById("grade-select").value;
+    }
+
+    function parseLessonsIndex(rawText) {
+        const map = { "6": [], "7": [], "8": [], "9": [], "10": [], "11": [] };
+        const lines = rawText.split(/\r?\n/);
+
+        for (const line of lines) {
+            const clean = line.trim();
+            if (!clean || clean.startsWith("#")) continue;
+
+            const parts = clean.split("|").map(p => p.trim());
+            if (parts.length < 4) continue;
+
+            const [grade, num, title, file] = parts;
+            if (!map[grade]) map[grade] = [];
+            map[grade].push({
+                label: `${num} වැනි පාඩම (${title})`,
+                file
+            });
+        }
+        return map;
+    }
+
+    async function loadLessonsIndex() {
+        try {
+            const res = await fetch("lessons.txt");
+            if (!res.ok) throw new Error("lessons.txt not found");
+            const txt = await res.text();
+            LESSON_MAP = parseLessonsIndex(txt);
+        } catch (e) {
+            console.warn("lessons.txt load error:", e);
+        }
+        populateLessons();
+    }
+
+    async function renderPapers() {
+        const grade = document.getElementById("paper-grade-select").value;
+        const term = document.getElementById("term-select").value;
+        const container = document.getElementById("papers-list");
+
+        container.innerHTML = `<div class="empty-note">ප්‍රශ්න පත්‍ර පූරණය වෙමින් පවතී...</div>`;
+        let filtered = [];
+
+        try {
+            const res = await fetch(`/api/papers?grade=${encodeURIComponent(grade)}&term=${encodeURIComponent(term)}`);
+            if (res.ok) filtered = await res.json();
+            else throw new Error("no api");
+        } catch (e) {
+            try {
+                if (!PAPERS_JSON) {
+                    const jres = await fetch("papers.json");
+                    if (jres.ok) PAPERS_JSON = await jres.json();
+                }
+                filtered = (PAPERS_JSON && PAPERS_JSON[grade] && PAPERS_JSON[grade][term]) || [];
+            } catch (err) {
+                filtered = [];
+            }
+        }
+
+        if (!filtered.length) {
+            container.innerHTML = `<div class="empty-note">${grade} ශ්‍රේණියේ ${term} වැනි වාරයට තවමත් ප්‍රශ්න පත්‍ර ඇතුළත් කර නොමැත.</div>`;
+            return;
+        }
+
+        container.innerHTML = "";
+        filtered.forEach(item => {
+            const card = document.createElement("div");
+            card.className = "paper-card";
+
+            const info = document.createElement("div");
+            const titleEl = document.createElement("div");
+            titleEl.className = "paper-title";
+            titleEl.textContent = item.title;
+            const metaEl = document.createElement("div");
+            metaEl.className = "paper-meta";
+            metaEl.textContent = `${grade} ශ්‍රේණිය • ${term} වැනි වාරය • PDF`;
+            info.appendChild(titleEl);
+            info.appendChild(metaEl);
+
+            const actions = document.createElement("div");
+            actions.className = "paper-actions";
+
+            const openLink = document.createElement("a");
+            openLink.className = "btn btn-sm";
+            openLink.href = encodeURI(item.file);
+            openLink.target = "_blank";
+            openLink.rel = "noopener";
+            openLink.textContent = "බලන්න (PDF)";
+
+            const dlLink = document.createElement("a");
+            dlLink.className = "btn btn-sm btn-outline";
+            dlLink.href = encodeURI(item.file);
+            dlLink.download = "";
+            dlLink.textContent = "Download";
+
+            actions.appendChild(openLink);
+            actions.appendChild(dlLink);
+            card.appendChild(info);
+            card.appendChild(actions);
+            container.appendChild(card);
+        });
+    }
+
+    function populateLessons() {
+        const grade = document.getElementById('grade-select').value;
+        const select = document.getElementById('lesson-select');
+        const startBtn = document.getElementById('start-btn');
+        const lessons = LESSON_MAP[grade] || [];
+        select.innerHTML = '';
+
+        if (!lessons.length) {
+            const opt = document.createElement('option');
+            opt.value = "";
+            opt.textContent = "මෙම ශ්‍රේණියට පාඩම් ඇතුළත් කර නැත";
+            select.appendChild(opt);
+            startBtn.disabled = true;
+            return;
+        }
+
+        startBtn.disabled = false;
+        lessons.forEach(item => {
+            const opt = document.createElement('option');
+            opt.value = item.file;
+            opt.textContent = item.label;
+            select.appendChild(opt);
+        });
+    }
+
+    function parseQuestionsText(rawText) {
+        const blocks = rawText.split(/\r?\n\s*\r?\n/);
+        const parsed = [];
+        for (const block of blocks) {
+            const lines = block.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            if (!lines.length) continue;
+            let q = "", ans = 0;
+            const opts = [];
+            for (const line of lines) {
+                if (/^Q\s*:/i.test(line)) q = line.replace(/^Q\s*:\s*/i, "");
+                else if (/^ANS\s*:/i.test(line)) ans = Math.max(0, (parseInt(line.replace(/^ANS\s*:\s*/i, ""), 10) || 1) - 1);
+                else if (/^[1-4][\.\)]\s*/.test(line)) opts.push(line.replace(/^[1-4][\.\)]\s*/, ""));
+            }
+            if (q && opts.length >= 2) parsed.push({ q, opts, ans });
+        }
+        return parsed;
+    }
+
+    async function startQuiz() {
+        const filePath = document.getElementById('lesson-select').value;
+        if (!filePath) return;
+
+        try {
+            const res = await fetch(filePath);
+            if (!res.ok) throw new Error("Not found");
+            const txt = await res.text();
+            currentQuestions = parseQuestionsText(txt);
+            if (!currentQuestions.length) {
+                alert("මෙම පාඩමට තවමත් ප්‍රශ්න ඇතුළත් කර නොමැත.");
+                return;
+            }
+        } catch (err) {
+            alert("මෙම පාඩමට තවමත් ප්‍රශ්න ඇතුළත් කර නොමැත.");
+            return;
+        }
+
+        currentIndex = 0; score = 0;
+        document.getElementById('mode-tabs').style.display = 'none';
+        document.getElementById('setup-screen').style.display = 'none';
+        document.getElementById('papers-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'none';
+        document.getElementById('quiz-screen').style.display = 'block';
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        clearInterval(timerInterval);
+        timeLeft = 20;
+        const timerEl = document.getElementById('timer');
+        timerEl.classList.remove('danger');
+        timerEl.innerText = `කාලය: ${timeLeft}s`;
+
+        const qObj = currentQuestions[currentIndex];
+        document.getElementById('q-progress').innerText = `ප්‍රශ්නය ${currentIndex + 1} / ${currentQuestions.length}`;
+        document.getElementById('question-text').innerText = qObj.q;
+        document.getElementById('feedback-box').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'none';
+
+        const optsContainer = document.getElementById('options-container');
+        optsContainer.innerHTML = '';
+        qObj.opts.forEach((optText, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = `${idx + 1}. ${optText}`;
+            btn.onclick = () => selectAnswer(idx);
+            optsContainer.appendChild(btn);
+        });
+
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            timerEl.innerText = `කාලය: ${timeLeft}s`;
+            if (timeLeft <= 5) timerEl.classList.add('danger');
+            if (timeLeft <= 0) { clearInterval(timerInterval); handleTimeout(); }
+        }, 1000);
+    }
+
+    function selectAnswer(selectedIdx) {
+        clearInterval(timerInterval);
+        const qObj = currentQuestions[currentIndex];
+        const buttons = document.querySelectorAll('.option-btn');
+        const feedbackBox = document.getElementById('feedback-box');
+        buttons.forEach(b => b.disabled = true);
+        feedbackBox.className = 'feedback-box';
+
+        if (selectedIdx === qObj.ans) {
+            score++;
+            buttons[selectedIdx].classList.add('correct');
+            feedbackBox.classList.add('correct');
+            feedbackBox.innerText = "නිවැරදියි! සුබ පැතුම්!";
+        } else {
+            buttons[selectedIdx].classList.add('wrong');
+            buttons[qObj.ans].classList.add('correct');
+            feedbackBox.classList.add('wrong');
+            feedbackBox.innerText = `ඔබගේ පිළිතුර වැරදියි. නිවැරදි පිළිතුර වන්නේ: "${qObj.opts[qObj.ans]}"`;
+        }
+        feedbackBox.style.display = 'block';
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function handleTimeout() {
+        const qObj = currentQuestions[currentIndex];
+        const buttons = document.querySelectorAll('.option-btn');
+        const feedbackBox = document.getElementById('feedback-box');
+        buttons.forEach(b => b.disabled = true);
+        buttons[qObj.ans].classList.add('correct');
+        feedbackBox.className = 'feedback-box wrong';
+        feedbackBox.innerText = `කාලය අවසන්! නිවැරදි පිළිතුර වන්නේ: "${qObj.opts[qObj.ans]}"`;
+        feedbackBox.style.display = 'block';
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentIndex++;
+        if (currentIndex < currentQuestions.length) loadQuestion();
+        else showResults();
+    }
+
+    function showResults() {
+        clearInterval(timerInterval);
+        document.getElementById('quiz-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+        document.getElementById('final-score').innerText = `${score} / ${currentQuestions.length}`;
+        const percent = (score / currentQuestions.length) * 100;
+        document.getElementById('result-msg').innerText =
+            percent >= 75 ? "විශිෂ්ටයි! ඔබේ ICT දැනුම ඉතා හොඳයි." :
+            percent >= 50 ? "හොඳයි! තව ටිකක් පුහුණු වෙන්න." :
+            "තව උත්සාහ කරන්න! නැවත පාඩම් බලලා කරන්න.";
+    }
+
+    function resetToSetup() {
+        document.getElementById('result-screen').style.display = 'none';
+        document.getElementById('setup-screen').style.display = 'block';
+        document.getElementById('mode-tabs').style.display = 'grid';
+    }
+
+    loadLessonsIndex();
+</script>
+</body>
+</html>
